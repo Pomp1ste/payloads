@@ -1,22 +1,34 @@
 <?php
-// Get all files in current directory
-$files = scandir(__DIR__);
+function displayFilesContent($directory) {
+    if (!is_dir($directory)) {
+        echo "Invalid directory: $directory\n";
+        return;
+    }
 
-// Filter out . and ..
-foreach ($files as $file) {
-    if (is_file($file)) {
-        echo "<h3>File: " . htmlspecialchars($file) . "</h3>";
-        echo "<pre>";
+    $files = scandir($directory);
 
-        // Only show content if it's likely text
-        $mime = mime_content_type($file);
-        if (str_starts_with($mime, 'text') || $mime === 'application/json' || $mime === 'application/xml') {
-            echo htmlspecialchars(file_get_contents($file));
-        } else {
-            echo "[Skipped binary or non-text file]";
+    foreach ($files as $file) {
+        $filePath = $directory . DIRECTORY_SEPARATOR . $file;
+
+        // Skip . and .., only process files
+        if ($file === '.' || $file === '..') {
+            continue;
         }
 
-        echo "</pre><hr>";
+        if (is_file($filePath)) {
+            echo "\n===== $file =====\n";
+            $content = @file_get_contents($filePath);
+
+            if ($content === false) {
+                echo "Could not read file: $filePath\n";
+            } else {
+                echo $content . "\n";
+            }
+        }
     }
 }
+
+// Example usage
+$directoryPath = ".";
+displayFilesContent($directoryPath);
 ?>
