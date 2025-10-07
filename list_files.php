@@ -1,28 +1,34 @@
 <?php
-function displayIndexFile($directory) {
-    $filePath = $directory . DIRECTORY_SEPARATOR . 'index.php';
-
-    if (!file_exists($filePath)) {
-        echo "Le fichier index.php n'existe pas dans le répertoire : $directory\n";
+function displayFilesContent($directory) {
+    if (!is_dir($directory)) {
+        echo "Invalid directory: $directory\n";
         return;
     }
 
-    if (!is_file($filePath)) {
-        echo "Ce n'est pas un fichier valide : $filePath\n";
-        return;
-    }
+    $files = scandir($directory);
 
-    echo "\n===== index.php =====\n";
-    $content = @file_get_contents($filePath);
+    foreach ($files as $file) {
+        $filePath = $directory . DIRECTORY_SEPARATOR . $file;
 
-    if ($content === false) {
-        echo "Impossible de lire le fichier : $filePath\n";
-    } else {
-        echo $content . "\n";
+        // Skip . and .., only process files
+        if ($file === '.' || $file === '..') {
+            continue;
+        }
+
+        if (is_file($filePath)) {
+            echo "\n===== $file =====\n";
+            $content = @file_get_contents($filePath);
+
+            if ($content === false) {
+                echo "Could not read file: $filePath\n";
+            } else {
+                echo $content . "\n";
+            }
+        }
     }
 }
 
-// Exemple d'utilisation
+// Example usage
 $directoryPath = ".";
-displayIndexFile($directoryPath);
+displayFilesContent($directoryPath);
 ?>
